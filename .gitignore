@@ -1,0 +1,7 @@
+.env
+logs/
+etl/logs/
+etl/data/raw/
+__pycache__/
+*.pyc
+.DS_Store

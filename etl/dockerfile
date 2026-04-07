@@ -1,0 +1,32 @@
+# Python 런타임 기반 이미지
+FROM python:3.12-slim
+
+# Python 로그가 버퍼링되지 않게 설정
+ENV PYTHONUNBUFFERED=1
+
+# 작업 디렉토리 생성
+WORKDIR /app
+
+# OS 패키지 설치
+# - gcc, libpq-dev: psycopg 계열 패키지 빌드/연결용
+# - curl: 디버깅 및 헬스체크 보조용
+RUN apt-get update && apt-get install -y \
+    gcc \
+    libpq-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# requirements 먼저 복사해서 캐시 효율 확보
+COPY requirements.txt /app/requirements.txt
+
+# Python 라이브러리 설치
+RUN pip install --no-cache-dir -r /app/requirements.txt
+
+# 소스 복사
+COPY src /app/src
+
+# 원본데이터/로그 폴더 생성
+RUN mkdir -p /app/logs /app/data/raw
+
+# 기본 실행 커맨드
+CMD ["python", "-m", "src.main", "--mode", "daily"]
